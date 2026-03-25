@@ -43,8 +43,17 @@ Header 部分 (0x00 - 0x07)
 从代码截图可以看出来 Bootloader 在进行校验时，是从 从偏移0x800 地址开始，一直校验到文件的最末尾. (代码里面是Motherboard_BL.bin的文件大小减去0x800,也就是header区部分的2k大小)
 
 ***
-***
-***
+## 固件刷机指令解析
+```
+stm32flash -b 115200 -e 117 -v -w $INPUT -s 10 -g 0x08005800 /dev/motherboard
+```
+<img width="1713" height="228" alt="Selection_572" src="https://github.com/user-attachments/assets/50d7555e-1468-4bc0-a855-d2b564ad5a5d" />
+1. -s 10: 从第 10 页开始操作（跳过前面的 Bootloader 区域）。
+2. -e 117: 从第 10 页往后数，擦除 117 页。
+3. -w $INPUT: 写入新的固件。
+4. -v: 写入完成后进行校验（Verify）。
+5. -g 0x08005800: 烧录完成后，跳转到 0x08005800 地址开始运行程序（Go）。
+
 ## STM32F303VCTx_FLASH_BL.ld 文件解析
 可以非常清楚地看出这是一个搭配 Bootloader (引导程序) 一起使用的应用程序 (App) 工程。
 
