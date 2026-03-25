@@ -1,17 +1,54 @@
-通过分析你提供的这个链接器脚本 ([STM32F303VCTx_FLASH_BL.ld](code-assist-path:/home/jack/gitlab/MotherBoard_FW/MCU/Motherboard/STM32F303VCTx_FLASH_BL.ld))，可以非常清楚地看出这是一个搭配 Bootloader (引导程序) 一起使用的应用程序 (App) 工程。
+## 固件编译指令解析
+目前使用的是SystemWorkbenc IED来编译固件,编译命令是 `arm-none-eabi-objcopy -O binary "${BuildArtifactFileBaseName}.elf" "${BuildArtifactFileBaseName}.bin" && arm-none-eabi-size "${BuildArtifactFileName}" && ${workspace_loc:/${ProjName}}/crcPostBuild.bash`
+
+crcPostBuild.bash的脚本内容:
+```
+cd ..
+rm ./Bootloader/Motherboard_BL.bin 
+srec_cat ./Bootloader/Motherboard.bin -bin -offset 0x800 -checksum-pos-l-e 0x0 -length-l-e 0x4 -fill 0xFF 0x8 0x800 -o ./Bootloader/Motherboard_BL.bin -bin
+```
+crcPostBuild.bash命令解析
+- offset 0x800: 将原始的 Motherboard.bin 内容整体向后偏移 2048 (0x800) 字节。这意味着生成的 Motherboard_BL.bin 的前 2KB 是预留给特定数据的（通常是 Header 或 CRC）。
+<img width="641" height="42" alt="Selection_570" src="https://github.com/user-attachments/assets/531d8221-8454-4304-86fa-13a79dd2cf59" />
+
+- checksum-pos-l-e 0x0: 在输出文件的 0x00 地址处写入计算出的校验和，采用 小端模式 (Little-endian)。
+
+- length-l-e 0x4: 在输出文件的 0x04 地址处写入固件的长度，同样是小端模式。
+
+- fill 0xFF 0x8 0x800: 在地址 0x08 到 0x7FF 之间填充 0xFF。这解释了为什么你看到的二进制文件中间有大片的 FF。
+
+## Motherboard_BL.bin 二进制文件内容分析
+通过观察你提供的 Motherboard_BL.bin 数据，我们可以验证上述逻辑：
+<img width="800" height="600" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
+
+Header 部分 (0x00 - 0x07)
+```
+0A 0E 87 00 | 8C 46 01 00
+-----------   -----------
+  校验和        固件长度
+```
+固件长度: 00 01 46 8C (小端还原) = 83,596 字节。
+这里的长度字段 83596 记录的是生成的最终文件总长度，而不是原始文件的长度。
+
+填充部分 (0x08 - 0x7FF)
+接着是大量的 FF，直到地址 0x800。
+
+代码起始部分 (0x800 之后)
+在数据段的这一行：
+... FF FF 00 A0 00 20 DD 51 01 08 ...
+这里就是真正的固件起始点（偏移 0x800 处）：
+
+## 关于Motherboard_BL.bin的在Bootloader程序里面的校验具体的代码解析
+<img width="1000" height="800" alt="Selection_571" src="https://github.com/user-attachments/assets/343985b8-1760-4316-9e78-675f72ce7584" />
+从代码截图可以看出来 Bootloader 在进行校验时，是从 从偏移0x800 地址开始，一直校验到文件的最末尾. (代码里面是Motherboard_BL.bin的文件大小减去0x800,也就是header区部分的2k大小)
+
+***
+***
+***
+## STM32F303VCTx_FLASH_BL.ld 文件解析
+可以非常清楚地看出这是一个搭配 Bootloader (引导程序) 一起使用的应用程序 (App) 工程。
 
 以下是该项目的 Flash 分配和使用情况的详细解析：
-
-
-
-
-
-
-
-
-
-
-
 ### 1. 总体 Flash 空间划分
 STM32F303VCTx 芯片自带的总物理 Flash 大小为 256KB。 但在 MEMORY 块的定义中，Flash 并没有从默认的 0x08000000 开始，也没有占满 256KB：
 MEMORY
@@ -41,4 +78,6 @@ ARM 扩展及 C++ 构造相关段
 5. .ccmram 的初始值存放区 (LMA)
 作用：与 .data 类似，只不过这里的值在启动时会被复制到 CCMRAM (核心耦合内存，起始于 0x10000000)。
 
-<img width="800" height="600" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
+
+
+
