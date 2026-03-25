@@ -48,6 +48,7 @@ Header 部分 (0x00 - 0x07)
 stm32flash -b 115200 -e 117 -v -w $INPUT -s 10 -g 0x08005800 /dev/motherboard
 ```
 <img width="1713" height="228" alt="Selection_572" src="https://github.com/user-attachments/assets/50d7555e-1468-4bc0-a855-d2b564ad5a5d" />
+
 1. -s 10: 从第 10 页开始操作（跳过前面的 Bootloader 区域）。
 2. -e 117: 从第 10 页往后数，擦除 117 页。
 3. -w $INPUT: 写入新的固件。
