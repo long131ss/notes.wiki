@@ -19,7 +19,7 @@ crcPostBuild.bash命令解析
 
 ## MB二进制文件解析
 通过观察你提供的 Motherboard_BL.bin 数据，我们可以验证上述逻辑：
-<img width="800" height="600" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
+<img width="900" height="700" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
 
 Header 部分 (0x00 - 0x07)
 ```
@@ -39,7 +39,7 @@ Header 部分 (0x00 - 0x07)
 这里就是真正的固件起始点（偏移 0x800 处）：
 
 ## APP在Bootloader中的校验
-<img width="1000" height="800" alt="Selection_571" src="https://github.com/user-attachments/assets/343985b8-1760-4316-9e78-675f72ce7584" />
+<img width="1000" height="900" alt="Selection_571" src="https://github.com/user-attachments/assets/343985b8-1760-4316-9e78-675f72ce7584" />
 
 从代码截图可以看出来 Bootloader 在进行校验时，是从 从偏移0x800 地址开始，一直校验到文件的最末尾. (代码里面是Motherboard_BL.bin的文件大小减去0x800,也就是header区部分的2k大小)
 
