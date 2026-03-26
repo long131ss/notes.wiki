@@ -40,9 +40,38 @@ Header 部分 (0x00 - 0x07)
 
 ## 关于Motherboard_BL.bin的在Bootloader程序里面的校验具体的代码解析
 <img width="1000" height="800" alt="Selection_571" src="https://github.com/user-attachments/assets/343985b8-1760-4316-9e78-675f72ce7584" />
+
 从代码截图可以看出来 Bootloader 在进行校验时，是从 从偏移0x800 地址开始，一直校验到文件的最末尾. (代码里面是Motherboard_BL.bin的文件大小减去0x800,也就是header区部分的2k大小)
 
 ***
+## OTA
+- Motherboard
+```
+//set baudrate for the device
+stty -F /dev/Motherboard 230400
+//enter bootloader
+sudo bash -c "printf '\xA5\x5A\xA6\x00\x05\x10\x00\x00\x46' > /dev/Motherboard"
+//check bootloader mode
+stm32flash -b 115200 /dev/Motherboard
+```
+- Tilt
+```
+stty -F /dev/AudioAndTilt  115200
+sudo bash -c "printf '\xA6\x00\x05\x10\x00\x00\x45' > /dev/AudioAndTilt"
+stm32flash -b 115200 /dev/AudioAndTilt
+```
+- PBled
+```
+stty -F /dev/PBled  115200
+sudo bash -c "printf '\xA5\x00\x05\x10\x00\x00\x46' > /dev/PBled"
+stm32flash -b 115200 /dev/PBled
+```
+- BottomST
+```
+stty -F /dev/BotomST  115200
+sudo bash -c "printf '\xA5\x00\x05\x10\x00\x00\x46' > /dev/BotomST"
+stm32flash -b 115200 /dev/BotomST
+```
 ## 固件刷机指令解析
 ```
 stm32flash -b 115200 -e 117 -v -w $INPUT -s 10 -g 0x08005800 /dev/motherboard
@@ -78,12 +107,8 @@ Application 固件区 (234KB)：本工程编译出来的代码将从 0x08005800 
 作用：存放栈顶指针 (_estack = 0x2000A000) 以及所有中断函数的入口地址。Bootloader 运行结束后，必须跳转到这个地址才能正常启动 App。
 2. .text 及相关代码段
 位置：紧跟在中断向量表之后。
-作用：存放所有的程序可执行代码、C/C++库的启动和结束代码 (.init, .fini)、以及 ARM 指令集互相调用的胶水代码 (.glue_7, .glue_7t)。
+作用：存放所有的程序可执行代码、C/C++库的启动和结束代码 (.init, .fini)
 3. .rodata (只读数据段)
 作用：存放代码中的全局常量（如用 const 修饰的变量）和字符串字面量（比如 printf("Hello"); 里的 "Hello"）。
-ARM 扩展及 C++ 构造相关段
-包含 .ARM.extab, .ARM（用于堆栈回溯和异常处理），以及 .preinit_array, .init_array, .fini_array（C++的全局对象构造和析构函数指针）。
 4. .data 的初始值存放区 (LMA)
 作用：全局或静态变量如果被赋予了非零的初始值（例如 int state = 1;），它们的运行地址在 RAM 中，但这初始值 1 需要永久保存在 Flash 中。这部分就是为了在断电重启时，提供可以复制到 RAM 的源数据 (_sidata)。
-5. .ccmram 的初始值存放区 (LMA)
-作用：与 .data 类似，只不过这里的值在启动时会被复制到 CCMRAM (核心耦合内存，起始于 0x10000000)。
