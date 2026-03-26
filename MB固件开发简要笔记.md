@@ -17,7 +17,7 @@ crcPostBuild.bash命令解析
 
 - fill 0xFF 0x8 0x800: 在地址 0x08 到 0x7FF 之间填充 0xFF。这解释了为什么你看到的二进制文件中间有大片的 FF。
 
-## MB二进制文件
+## MB二进制文件解析
 通过观察你提供的 Motherboard_BL.bin 数据，我们可以验证上述逻辑：
 <img width="800" height="600" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
 
