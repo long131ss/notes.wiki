@@ -17,7 +17,7 @@ crcPostBuild.bash命令解析
 
 - fill 0xFF 0x8 0x800: 在地址 0x08 到 0x7FF 之间填充 0xFF。这解释了为什么你看到的二进制文件中间有大片的 FF。
 
-## Motherboard_BL.bin 二进制文件内容分析
+## Motherboard_BL.bin 二进制
 通过观察你提供的 Motherboard_BL.bin 数据，我们可以验证上述逻辑：
 <img width="800" height="600" alt="Selection_569" src="https://github.com/user-attachments/assets/c25ca83d-afde-4455-95d7-fa120974c3cf" />
 
@@ -38,7 +38,7 @@ Header 部分 (0x00 - 0x07)
 ... FF FF 00 A0 00 20 DD 51 01 08 ...
 这里就是真正的固件起始点（偏移 0x800 处）：
 
-## 关于Motherboard_BL.bin的在Bootloader程序里面的校验具体的代码解析
+## APP在Bootloader中的校验
 <img width="1000" height="800" alt="Selection_571" src="https://github.com/user-attachments/assets/343985b8-1760-4316-9e78-675f72ce7584" />
 
 从代码截图可以看出来 Bootloader 在进行校验时，是从 从偏移0x800 地址开始，一直校验到文件的最末尾. (代码里面是Motherboard_BL.bin的文件大小减去0x800,也就是header区部分的2k大小)
@@ -84,7 +84,7 @@ stm32flash -b 115200 -e 117 -v -w $INPUT -s 10 -g 0x08005800 /dev/motherboard
 4. -v: 写入完成后进行校验（Verify）。
 5. -g 0x08005800: 烧录完成后，跳转到 0x08005800 地址开始运行程序（Go）。
 
-## STM32F303VCTx_FLASH_BL.ld 文件解析
+## STM32F303VCTx_FLASH_BL.ld
 可以非常清楚地看出这是一个搭配 Bootloader (引导程序) 一起使用的应用程序 (App) 工程。
 
 以下是该项目的 Flash 分配和使用情况的详细解析：
