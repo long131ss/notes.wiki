@@ -7,5 +7,5 @@
 
 <img width="900" height="600" alt="ca32db949ea493fff0f664ea8aa84ed5" src="https://github.com/user-attachments/assets/938bf618-7083-402b-8948-289f2b8377a7" />
 
-5. 重启机器重新再机器平板输入7636,打开windows 下的PowerShell终端, 将`check_rk3588_linux_ota_remote.bat` 文件拖到终端,按Enter键开始执行,提示输入
+5. 重启机器,重新在机器平板输入7636,打开windows 下的PowerShell终端, 将`check_rk3588_linux_ota_remote.bat` 文件拖到终端,按Enter键开始执行,提示输入
 平板的ip, 比如192.168.77.219. 等待脚本执行,如果升级成功会输出 `OTA upgrade success.`, 失败会输出 `OTA upgrade failed.`
